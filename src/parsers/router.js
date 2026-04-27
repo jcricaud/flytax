@@ -46,7 +46,17 @@ export const router = (text, fileName, fileOrder, taxYear, taxData, base, tzConv
         if(text.indexOf("ATTESTATION DE DECOMPTE DES NUITEES POUR L'ANNEE ") !== -1) {
             results.push({"type": "nuitées", "error":`année ≠ ${taxYear}`, fileName, fileOrder, "content": text})
         } else if(text.indexOf('CARNET _DE _VOL _- _EP _5')=== -1){
-            const pattern = String.raw`_EP\s?_4.+?_(${EP5MONTHS.join('|')})\s+?(20\d{2})`;
+            // Recognise EP4 marker in any pdf.js tokenisation:
+            //   - legacy "_EP_4_" with a separator between EP and 4
+            //   - compact "_EP4_" where EP4 is one token
+            //   - inline "...NAVIGANT EP4_..." where EP4 sits at the
+            //     end of a longer chunk preceded by a space
+            // No anchor on a leading "_" is required because the EP4
+            // marker can appear anywhere inside a text run. Likewise
+            // the gap between the month name and the year may be a
+            // space (chunk-internal in pdf.js, e.g. "_OCTOBRE 2025_")
+            // or an underscore (token glue), so we accept either.
+            const pattern = String.raw`EP[\s_]*4.+?_(${EP5MONTHS.join('|')})[\s_]+(20\d{2})`;
             const regex = new RegExp(pattern);
             let match;
             if (null !== (match = regex.exec(text))) {
