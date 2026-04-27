@@ -1,0 +1,41 @@
+RELEVE D'INDEMNITES REPAS (IR)
+XXX TEST PILOT-XXX (OPL/0000000)                                                                            August 2025
+
+                             Plage 11h-15h                                 Plage 18h-22h
+ Jour            IR             Escale IR         MF   IR      Escale IR                          MF                             DM
+   1
+   2
+   3
+   4                                                   1          NTE                                                             1
+   5             1               NTE              1    1          NTE                              1                              1
+   6             1               OUD                   1          NTE                              1                              1
+   7             1               NTE              1    1          NTE                              1                              1
+   8             1               NTE              1
+   9
+  10
+  11             1                BIQ             1    1          BIQ                              1                              1
+  12             1               PGF              1    1         PGF                               1                              1
+  13             1               PMO              1    1         PMO                               1
+  14
+  15             1               EVN                   1          ORY                              1
+  16
+  17
+  18
+  19
+  20
+  21
+  22
+  23
+  24
+  25
+  26
+  27
+  28
+  29
+  30
+  31
+ Total
+                 8                                6    8                                           7                              6
+du mois
+                                                            Ce relevé annule et remplace les colonnes T1 et T2 du relevé d'activité décomptée (HC)
+

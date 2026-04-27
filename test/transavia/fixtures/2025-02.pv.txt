@@ -1,0 +1,91 @@
+RELEVE D'ACTIVITE REMUNEREE (PV)
+XXX TEST PILOT-XXX (OPL/0000000)                                                                                                                                                                             February 2025
+                                                Dpt      Arr      Dpt     Arr     HV      HV100                           Dpt    Arr                              PV       PV                                     PV      PV            Prorata
+Jour Affectation                                prog     prog     réel    réel    réalisé % (r) Cmt         MEP    HCv(r) TSV(r) TSV(r) TSV(r) HCt          HCs   synd.    inst.   H1(r)       NJ   HCa   H2(r)   rm      Nuit          PV
+
+01
+02   Montée au terrain avec duty (après checkin) 05:05   09:05                                                                                              4                                  1                  4.52
+03   JOUR OFF                                   00:00    23:59
+04   JOUR OFF                                   00:00    23:59
+05   ORY*GPM*RNS*RNS                            20:15    23:35    20:15   23:35                             2.9    1.45       19:15   00:05   4.83   2.95                          2.95        1    8     9.78    11.05
+06   RNS-RAK-ORY                                15:30    22:40    15:37   22:18   6.03    6.83     1               6.83       14:30   22:48   8.3    5.06                          6.83        1                          0.9
+07   Blanc suite à un swap vol contre blanc     00:00    23:59
+08   Simu intégration PNT NTO                   13:55    17:55                                                                                              5                                  1                  5.65
+09   ORY-TUN-ORY                                08:45    14:40    08:50   14:31   4.83    5.5      1               5.5        07:45   15:01   7.27   4.43                          5.5         1    4     5.5     6.22    0.63
+10   JOUR OFF                                   00:00    23:59
+11   JOUR OFF                                   00:00    23:59
+12   ORY-ALG-SXB                                07:15    13:15    07:25   12:59   4.78    5.33     1               5.33       06:15   13:29   7.23   4.41                          5.33        1    8     8.74    9.87    1.38
+13   SXB*GST*GPE*ORY                            10:05    14:10    10:05   14:10                             3.68   1.84       09:05   14:40   5.58   3.4                           3.4         1
+14
+15   ORY-NAP-ORY                                06:35    12:00    06:44   11:56   4.48    5        1               5          05:35   12:26   6.85   4.18                          5           1    4     5       5.65    1.71
+16   ORY-KTT-ORY                                08:00    16:55    08:06   17:12   7.65    8.08     1               8.08       07:00   17:42   10.7   7.38                          8.08        1    4     8.08    9.13    1
+17   ORY-SFA-ORY                                09:05    15:40    09:09   15:23   5.37    5.92     1               5.92       08:05   15:53   7.8    4.76                          5.92        1    4     5.92    6.69    0.46
+18   Blanc suite à un swap vol contre blanc     00:00    23:59
+19   JOUR OFF DESIDERATA                        00:00    23:59
+20   JOUR OFF DESIDERATA                        00:00    23:59
+21   JOUR OFF DESIDERATA                        00:00    23:59
+22   JOUR OFF DESIDERATA                        00:00    23:59
+23   JOUR OFF DESIDERATA                        00:00    23:59
+24   Congés Annuels (Hors Campagne)             00:00    23:59                                                                                                                                                                          1
+25   Congés Annuels (Hors Campagne)             00:00    23:59                                                                                                                                                                          1
+26   JOUR OFF DESIDERATA                        00:00    23:59
+27   JOUR OFF DESIDERATA                        00:00    23:59
+28   JOUR OFF DESIDERATA                        00:00    23:59
+                                                             Total du mois:       33.15                                                                                                        10                 58.78   6.07          2
+
+
+                   Bilan activité                                                                Bilan PV                                                                 MGA                                       Autres primes
+             Block réalisé            33.15                      PVrm              58.78                                                                        Nb 30ème                28
+               Total NJ                10                        PVgm              56.5             PV Act             58.78                                     PV MGA                79.33
+             Total Etapes              12                                                                                             64.85                     PV > MGA
+                                                                                                   PV CDB
+                                                                                                   PV nuit             6.07
+
+
+                       Licensed to Transavia France                                                                                                                                                       Printed on:            20/03/2025 09:12:36
+RELEVE D'ACTIVITE DECOMPTEE (HC)
+XXX TEST PILOT-XXX (OPL/0000000)                                                                                                                                                                         February 2025
+                                                   Dpt     Arr     Dpt     Arr     HV      HV                           Dpt    Arr                               HC      HC                                          Prorata
+Jour Affectation                                   prog    prog    réel    réel    réalisé 100%    Cmt    MEP    HCv    TSV(r) TSV(r) TSV(r) HCt        HCs      synd.   inst.    H1     NJ   HCa    H2     HCd      HS      Incit.
+
+01
+02   Montée au terrain avec duty (après checkin)   05:05   09:05                                                                                        4                                1                  4
+03   JOUR OFF                                      00:00   23:59
+04   JOUR OFF                                      00:00   23:59
+05   ORY*GPM*RNS*RNS                               20:15   23:35   20:15   23:35                          2.9    1.45   19:15   00:05   4.83   2.95                               2.95   1    8      9.28   9.28
+06   RNS-RAK-ORY                                   15:30   22:40   15:37   22:18   6.03    6.33    1             6.33   14:30   22:48   8.3    5.06                               6.33   1
+07   Blanc suite à un swap vol contre blanc        00:00   23:59
+08   Simu intégration PNT NTO                      13:55   17:55                                                                                        5                                1                  5
+09   ORY-TUN-ORY                                   08:45   14:40   08:50   14:31   4.83    5.12    1             5.12   07:45   15:01   7.27   4.43                               5.12   1    4      5.12   5.12
+10   JOUR OFF                                      00:00   23:59
+11   JOUR OFF                                      00:00   23:59
+12   ORY-ALG-SXB                                   07:15   13:15   07:25   12:59   4.78    4.9     1             4.9    06:15   13:29   7.23   4.41                               4.9    1    8      8.3    8.3
+13   SXB*GST*GPE*ORY                               10:05   14:10   10:05   14:10                          3.68   1.84   09:05   14:40   5.58   3.4                                3.4    1
+14
+15   ORY-NAP-ORY                                   06:35   12:00   06:44   11:56   4.48    4.5     1             4.5    05:35   12:26   6.85   4.18                               4.5    1    4      4.5    4.5
+16   ORY-KTT-ORY                                   08:00   16:55   08:06   17:12   7.65    7.72    1             7.72   07:00   17:42   10.7   7.38                               7.72   1    4      7.72   7.72
+17   ORY-SFA-ORY                                   09:05   15:40   09:09   15:23   5.37    5.45    1             5.45   08:05   15:53   7.8    4.76                               5.45   1    4      5.45   5.45
+18   Blanc suite à un swap vol contre blanc        00:00   23:59
+19   JOUR OFF DESIDERATA                           00:00   23:59
+20   JOUR OFF DESIDERATA                           00:00   23:59
+21   JOUR OFF DESIDERATA                           00:00   23:59
+22   JOUR OFF DESIDERATA                           00:00   23:59
+23   JOUR OFF DESIDERATA                           00:00   23:59
+24   Congés Annuels (Hors Campagne)                00:00   23:59                                                                                                                                                     1
+25   Congés Annuels (Hors Campagne)                00:00   23:59                                                                                                                                                     1
+26   JOUR OFF DESIDERATA                           00:00   23:59
+27   JOUR OFF DESIDERATA                           00:00   23:59
+28   JOUR OFF DESIDERATA                           00:00   23:59
+                                                               Total du mois:      33.15                                                                                                 10                 49.37    2
+
+
+                   Bilan activité                                                            Bilan HC                                                         Bilan HS                                          Autres primes
+             Block réalisé            33.15                            HCd                 49.37                                                     Nb 30ème                28                     Nb Primes incitation
+               Total NJ                10                             HCgm                  50         Total HC         50                            Seuil HS               70
+             Total Etapes              12
+                                                                                                                                                     Total HS
+                                                                                                       Taux PV/HC       1.3                     dont HS défisc.
+
+
+                       Licensed to Transavia France                                                                                                                                                 Printed on:          20/03/2025 09:12:35
+

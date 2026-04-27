@@ -1,0 +1,97 @@
+RELEVE D'ACTIVITE REMUNEREE (PV)
+XXX TEST PILOT-XXX (OPL/0000000)                                                                                                                                                                   January 2025
+                                              Dpt     Arr      Dpt     Arr     HV      HV100                         Dpt    Arr                            PV      PV                                 PV      PV            Prorata
+Jour Affectation                              prog    prog     réel    réel    réalisé % (r) Cmt        MEP   HCv(r) TSV(r) TSV(r) TSV(r) HCt        HCs   synd.   inst.   H1(r)   NJ   HCa   H2(r)   rm      Nuit          PV
+
+01   JOUR OFF DESIDERATA                      00:00   23:59
+02   JOUR OFF DESIDERATA                      00:00   23:59
+03   JOUR OFF DESIDERATA                      00:00   23:59
+04   JOUR OFF DESIDERATA                      00:00   23:59
+05   JOUR OFF DESIDERATA                      00:00   23:59
+06
+07   ORY-LIS-ORY-PGF                          13:00   21:10    13:10   21:23   6.45   7.33     1              7.33     12:00   21:53   9.88   6.03                         7.33    1    8     10.83   12.24   0.44
+08   PGF-ORY                                  18:15   19:50    18:20   19:40   1.33   1.83     1.21           2.21     17:15   20:10   2.92   3.5                          3.5     1
+09
+10
+11
+12   JOUR OFF                                 00:00   23:59
+13   JOUR OFF                                 00:00   23:59
+14
+15
+16
+17
+18   Blanc suite à un swap vol contre blanc   00:00   23:59
+19   JOUR OFF                                 00:00   23:59
+20   JOUR OFF                                 00:00   23:59
+21
+22
+23
+24   JOUR OFF DESIDERATA                      00:00   23:59
+25   JOUR OFF DESIDERATA                      00:00   23:59
+26   JOUR OFF DESIDERATA                      00:00   23:59
+27
+28
+29
+30   ORY-ALG-ORY-PGF                          09:05   17:30    09:16   17:17   5.85   6.92     1              6.92     08:05   17:47   9.7    5.91                         6.92    1    8     13.36   15.1    0.46
+31   PGF-ORY-VLC-ORY                          06:45   14:00    06:41   13:56   5.17   6.08     1.06           6.45     05:41   14:26   8.75   5.34                         6.45    1                          1.66
+                                                          Total du mois:       18.8                                                                                                4                  27.34   2.56
+
+
+                   Bilan activité                                                            Bilan PV                                                              MGA                                  Autres primes
+             Block réalisé             18.8                   PVrm              27.34                                                                  Nb 30ème              30
+               Total NJ                  4                    PVgm              22.6            PV Act         27.34                                    PV MGA               85
+             Total Etapes               10                                                                                     29.9                    PV > MGA
+                                                                                               PV CDB
+                                                                                               PV nuit          2.56
+
+
+                       Licensed to Transavia France                                                                                                                                           Printed on:            17/02/2025 15:13:16
+RELEVE D'ACTIVITE DECOMPTEE (HC)
+XXX TEST PILOT-XXX (OPL/0000000)                                                                                                                                                                     January 2025
+                                              Dpt     Arr     Dpt     Arr     HV      HV                          Dpt    Arr                               HC      HC                                          Prorata
+Jour Affectation                              prog    prog    réel    réel    réalisé 100%   Cmt    MEP   HCv     TSV(r) TSV(r) TSV(r) HCt        HCs      synd.   inst.    H1     NJ   HCa    H2      HCd     HS      Incit.
+
+01   JOUR OFF DESIDERATA                      00:00   23:59
+02   JOUR OFF DESIDERATA                      00:00   23:59
+03   JOUR OFF DESIDERATA                      00:00   23:59
+04   JOUR OFF DESIDERATA                      00:00   23:59
+05   JOUR OFF DESIDERATA                      00:00   23:59
+06
+07   ORY-LIS-ORY-PGF                          13:00   21:10   13:10   21:23   6.45   6.63    1            6.63    12:00   21:53   9.88   6.03                               6.63   1    8      10.13   10.13
+08   PGF-ORY                                  18:15   19:50   18:20   19:40   1.33   1.58    1.21         1.91    17:15   20:10   2.92   3.5                                3.5    1
+09
+10
+11
+12   JOUR OFF                                 00:00   23:59
+13   JOUR OFF                                 00:00   23:59
+14
+15
+16
+17
+18   Blanc suite à un swap vol contre blanc   00:00   23:59
+19   JOUR OFF                                 00:00   23:59
+20   JOUR OFF                                 00:00   23:59
+21
+22
+23
+24   JOUR OFF DESIDERATA                      00:00   23:59
+25   JOUR OFF DESIDERATA                      00:00   23:59
+26   JOUR OFF DESIDERATA                      00:00   23:59
+27
+28
+29
+30   ORY-ALG-ORY-PGF                          09:05   17:30   09:16   17:17   5.85   6.22    1            6.22    08:05   17:47   9.7    5.91                               6.22   1    8      11.97   11.97
+31   PGF-ORY-VLC-ORY                          06:45   14:00   06:41   13:56   5.17   5.43    1.06         5.76    05:41   14:26   8.75   5.34                               5.76   1
+                                                          Total du mois:      18.8                                                                                                 4                   22.11
+
+
+                   Bilan activité                                                      Bilan HC                                                         Bilan HS                                        Autres primes
+             Block réalisé             18.8                       HCd                22.11                                                     Nb 30ème                30                     Nb Primes incitation
+               Total NJ                  4                       HCgm                 20         Total HC        22.11                          Seuil HS               75
+             Total Etapes               10
+                                                                                                                                               Total HS
+                                                                                                 Taux PV/HC      1.35                     dont HS défisc.
+
+
+                       Licensed to Transavia France                                                                                                                                           Printed on:         17/02/2025 15:13:16
+
