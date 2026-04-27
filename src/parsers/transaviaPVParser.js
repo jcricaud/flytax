@@ -63,7 +63,7 @@
 //   (most rotations start/end at the same airport) but this is out of
 //   scope for the initial PR.
 
-import { buildRots, addIndemnities, iata2country, iso2FR, numberOfDays } from "./ep5Parser";
+import { buildRots, addIndemnities, iata2country, iso2FR } from "./ep5Parser";
 import {
     TO_MONTHS_EN,
     localFR2isoUTC,
@@ -77,36 +77,47 @@ import {
 // caller (router) will pass it through and we honour that.
 const TO_DEFAULT_BASE = ["ORY"];
 
-// Match a day-line in the PV section. Layout (variable-width spaces):
-//   "01   ORY-TNG-NTE                            16:20   22:10    16:37   ..."
-//   "08   NTE-TUN-NTE*GNT*GPY*ORY                06:00   17:03    06:01   ..."
-//   "01   CP sur jour blanc                      00:00   23:59"
-//   "10   BOD*BOD*GPM*ORY                        15:10   18:45    15:10   ..."
+// Match a day-line in the PV section. The parser must handle TWO text
+// formats because the production app extracts PDF text with pdf.js
+// (which joins tokens with "_"), whereas our reference fixtures come
+// from `pdftotext -layout` (spaces + newlines).
+//
+// We normalise both formats at parser entry by replacing every "_"
+// with "\n" (the underscores in pdf.js output mark token boundaries
+// the same way newlines do in layout output, and the layout fixtures
+// contain no underscore at all). After normalisation each token sits
+// on its own line, so the regex below works uniformly.
+//
+// Constraints baked into the pattern:
+//   - day must be a real 01-31 (rules out HCa/PV column digits like
+//     "12" being read as a day-of-month);
+//   - affectation must START with an uppercase letter (rules out
+//     decimal column values like "3.5" being mistaken for an
+//     affectation token).
 //
 // Group 1: day of month (01-31)
-// Group 2: Affectation (everything up to the first HH:MM)
+// Group 2: Affectation (flight chain like "ORY-TNG-NTE" /
+//          "BOD*GPM*ORY", or non-flight keyword like "JOUR OFF" /
+//          "Conges Annuels"; may contain ASCII or accented letters,
+//          internal single spaces, dashes, asterisks, slashes;
+//          never crosses a newline)
 // Group 3: Dpt prog (HH:MM)
 // Group 4: Arr prog (HH:MM)
-const DAY_LINE_RE = /^(\d{2})\s+(.+?)\s+(\d{2}:\d{2})\s+(\d{2}:\d{2})/gm;
+const DAY_LINE_RE = /(0[1-9]|[12]\d|3[01])\s+([A-Z][^\n]*?)\s+(\d{2}:\d{2})\s+(\d{2}:\d{2})/g;
 
 // Match the header line that contains the month/year, in English:
 //   "TEST PILOT-XXX (OPL/0000000)        August 2025"
-// We match the month name only at the start of a word boundary, then
-// a 4-digit year. Month names are matched case-insensitively because
-// the document uses TitleCase but we are defensive.
+// We match the month name only at a word boundary, then a 4-digit
+// year. Month names are matched case-insensitively because the
+// document uses TitleCase but we are defensive.
 const HEADER_DATE_RE = new RegExp(
     `\\b(${TO_MONTHS_EN.join("|")})\\s+(20\\d{2})\\b`,
     "i"
 );
 
-// Signature that uniquely identifies a Transavia France PV document.
-// We also check that it is the PV variant (not the IR relevé).
-const TO_PV_SIGNATURE = /Licensed to Transavia France/;
-const TO_PV_HEADER = /RELEVE D'ACTIVITE REMUNEREE/;
-
 // End-of-PV-section markers. We stop reading day lines when we hit
 // either the monthly total, the HC section header, or the page footer.
-const PV_SECTION_END = /Total du mois:|RELEVE D'ACTIVITE DECOMPTEE|Licensed to Transavia France/;
+const PV_SECTION_END = /Total\s+du\s+mois|RELEVE\s+D'ACTIVITE\s+DECOMPTEE|Licensed\s+to\s+Transavia\s+France/;
 
 // Internal helper: given a year (string "2025"), month (string "08")
 // and a day-of-month (string "04") plus an HH:MM time, produce an
@@ -142,6 +153,83 @@ const cmpHHMM = (a, b) => {
     return 0;
 };
 
+// HH:MM <-> minutes-since-midnight helpers, used to distribute time
+// across the legs of a same-day multi-stop chain.
+const hhmmToMin = (hhmm) => {
+    const [h, m] = hhmm.split(":").map((s) => parseInt(s, 10));
+    return h * 60 + m;
+};
+const minToHHMM = (mins) => {
+    const h = Math.floor(mins / 60).toString().padStart(2, "0");
+    const m = (mins % 60).toString().padStart(2, "0");
+    return `${h}:${m}`;
+};
+
+// Build a rich rotation summary by concatenating the Affectation
+// strings of every civil day spanned by the rotation, merging at the
+// shared boundary IATA so the chain reads naturally as a single
+// route. Découcher (overnight) airports — i.e. the boundary IATAs
+// between two flight days when that IATA is NOT a base — are wrapped
+// in square brackets so the user can spot them at a glance.
+//
+// Examples:
+//   day J  : "ORY-LIS-ORY-PGF"   (with PGF overnight)
+//   day J+1: "PGF-ORY"           (return next day)
+//   result : "ORY-LIS-ORY-[PGF]-ORY"
+//
+//   days 11-14: "ORY-BIQ" / "BIQ-ORY-PGF" / "PGF-ORY-PMO" / "PMO-ORY"
+//   result : "ORY-[BIQ]-ORY-[PGF]-ORY-[PMO]-ORY"
+//
+// The default buildRots summary collapses to "ORY-<night>-ORY",
+// which loses the daytime touchdowns that aren't overnighted at.
+// The rich summary restores them while the brackets keep the
+// découcher locations immediately visible — the "n ON" UI label and
+// the formula (e.g. "1.5 x FR") still convey the same information
+// quantitatively.
+//
+// Returns null when:
+//   - the rotation crosses civil months (let mergeRots handle it),
+//   - we have no Affectation for any day in the span,
+//   - the chain ends up empty.
+const buildRichSummary = (rot, dailyAffectation, base) => {
+    const startDate = rot.start.substring(0, 10);
+    const endDate = rot.end.substring(0, 10);
+    if (startDate.substring(0, 7) !== endDate.substring(0, 7)) return null;
+    const startDay = parseInt(startDate.substring(8, 10), 10);
+    const endDay = parseInt(endDate.substring(8, 10), 10);
+    const isBase = (iata) => base.indexOf(iata) !== -1;
+
+    const all = [];
+    for (let d = startDay; d <= endDay; d++) {
+        const dayStr = d.toString().padStart(2, "0");
+        const affect = dailyAffectation[dayStr];
+        if (!affect) continue;
+        const segs = parseAffectation(affect).map((s) => Object.assign({}, s));
+        if (segs.length === 0) continue;
+        // Drop the day's leading IATA when it duplicates the airport
+        // we ended the previous day at (typical multi-day pattern:
+        // day J ends at PGF, day J+1 affectation starts with PGF).
+        // The shared IATA is a découcher if it isn't at a base — mark
+        // the kept (previous-day) entry so the formatter wraps it in
+        // brackets.
+        if (all.length > 0 && all[all.length - 1].iata === segs[0].iata) {
+            if (!isBase(all[all.length - 1].iata)) {
+                all[all.length - 1].decoucher = true;
+            }
+            segs.shift();
+        }
+        all.push(...segs);
+    }
+    if (all.length === 0) return null;
+
+    const fmt = (seg) => seg.decoucher ? `[${seg.iata}]` : seg.iata;
+    let s = fmt(all[0]);
+    for (let i = 1; i < all.length; i++) {
+        s += (all[i].mep ? "*" : "-") + fmt(all[i]);
+    }
+    return s;
+};
+
 // Parse the header to extract month and year.
 // Returns { month: "08", year: "2025" } or throws.
 const parseHeader = (text, fileName) => {
@@ -167,73 +255,6 @@ const extractPVSection = (text) => {
     return text;
 };
 
-// Post-process rotations to fix the night-count overflow that
-// buildRots produces for short-haul rotations where no flight
-// crosses midnight.
-//
-// Background: buildRots was designed for AF EP5 long-haul rotations
-// where individual flights routinely cross civil-day boundaries
-// (e.g. CDG-NRT departing 23:00 and landing 11:00 next day). The
-// "filling" loop in buildRots (around line 234 of ep5Parser.js)
-// pads the nights array to length `days = numberOfDays + 1`,
-// which assumes the last day of the rotation has at least one
-// counted night.
-//
-// For TO France court-courrier, no flight crosses midnight: each
-// flight stays inside a single civil day, and the "last day" of
-// a multi-day rotation is just the morning return to base — no
-// counted night. Without correction, a 11→14 rotation with 3
-// real nights gets padded to 4 nights ([BIQ, PGF, PMO, PMO]),
-// which would cause addIndemnities to over-pay one night.
-//
-// Fix: for complete rotations ('<>'), recompute the night count
-// as numberOfDays(rot.start, rot.end). If the current nights
-// array exceeds this count AND the trailing duplicates are all
-// equal to the same airport (the filling marker), trim them.
-//
-// We also align rot.days to match, so addIndemnities sees a
-// consistent (days, nights) pair.
-//
-// We do NOT alter rotations that have nights.length === 0 (within-
-// base rotations), nor incomplete rotations '<' or '>' which span
-// multiple files — those are merged across months by mergeRots and
-// recompute their nights at merge time.
-const adjustNightsForShortHaul = (rots) => {
-    for (const rot of rots) {
-        if (rot.isComplete !== "<>") continue;
-        if (!rot.nights || rot.nights.length === 0) continue;
-        // Expected nights = number of civil-day boundaries crossed
-        // between the rot start and the rot end (in local FR time,
-        // which is what rot.start / rot.end already are after the
-        // tzConverter pass).
-        const expected = numberOfDays(rot.start, rot.end);
-        if (expected === 0) continue; // single-day, leave as-is
-        if (rot.nights.length <= expected) continue; // nothing to trim
-        // Trim trailing duplicates of the last airport. We only trim
-        // contiguous duplicates of nights[expected-1] from the tail,
-        // which is what buildRots' filling loop produces.
-        const lastReal = rot.nights[expected - 1];
-        while (rot.nights.length > expected
-               && rot.nights[rot.nights.length - 1] === lastReal) {
-            rot.nights.pop();
-        }
-        // Re-align rot.days. We use expected (number of nights),
-        // matching what addIndemnities uses to validate the rotation
-        // (it expects nights.length <= days).
-        rot.days = expected;
-        // Re-align rot.countries if it has been padded the same way.
-        if (Array.isArray(rot.countries) && rot.countries.length > expected) {
-            const lastCountry = rot.countries[expected - 1];
-            while (rot.countries.length > expected
-                   && rot.countries[rot.countries.length - 1] === lastCountry) {
-                rot.countries.pop();
-            }
-        }
-    }
-    return rots;
-};
-
-
 //
 // Signature matches the existing ep5Parser / ep5Parserf2 contract so
 // the router can dispatch uniformly:
@@ -248,6 +269,12 @@ export const transaviaPVParser = (text, fileName, fileOrder, taxYear, taxData, b
     const result = { type: "ep5", fileName, fileOrder };
     const previousTaxYear = (parseInt(taxYear, 10) - 1).toString();
     const nextTaxYear = (parseInt(taxYear, 10) + 1).toString();
+
+    // Normalise pdf.js output (tokens joined by "_") to the same shape
+    // as `pdftotext -layout` output (tokens separated by whitespace).
+    // The layout fixtures used in tests contain no "_" at all, so this
+    // replacement is a no-op for them.
+    text = text.replace(/_/g, "\n");
 
     const { month, year } = parseHeader(text, fileName);
 
@@ -272,6 +299,13 @@ export const transaviaPVParser = (text, fileName, fileOrder, taxYear, taxData, b
     const pvText = extractPVSection(text);
 
     const flights = [];
+    // Map of "DD" -> Affectation string from the PV table. Used to
+    // override the rotation summary for single-day rotations: the raw
+    // Affectation already contains the full chain (e.g. "ORY-TUN-ORY"
+    // or "ORY-MPL-ALG-ORY"), whereas buildRots' default summary for a
+    // 1-day rot collapses to "ORY-ORY" because the night-filling pass
+    // happens AFTER rotSummary is computed (see ep5Parser.js).
+    const dailyAffectation = {};
     let match;
     DAY_LINE_RE.lastIndex = 0;
     while ((match = DAY_LINE_RE.exec(pvText)) !== null) {
@@ -279,33 +313,77 @@ export const transaviaPVParser = (text, fileName, fileOrder, taxYear, taxData, b
         const affectation = affectationRaw.trim();
 
         if (!isFlightLine(affectation)) continue;
+        dailyAffectation[dayStr] = affectation;
 
         const segments = parseAffectation(affectation);
         if (segments.length < 2) continue;
 
-        // Synthetic flight for the day:
-        // dep = first IATA, arr = last IATA (regardless of MEP flag).
-        // The MEP flag only matters for understanding the chain; for
-        // rotation building we care about where the PNT physically is
-        // at the start and end of the day.
-        const dep = segments[0].iata;
-        const arr = segments[segments.length - 1].iata;
+        // Two emission strategies:
+        //
+        // 1. Pure-commercial chain (no MEP segment after the start):
+        //    emit ONE synthetic flight per leg, with times distributed
+        //    evenly across the day's [Dpt prog, Arr prog] interval.
+        //    This is what makes same-day round trips like ORY-TUN-ORY
+        //    visible to buildRots — otherwise dep == arr would collapse
+        //    them into a "rotation sur base" (outOfBase = 0).
+        //
+        // 2. Chain with MEP positioning (e.g. SXB*GST*GPE*ORY for a TGV
+        //    return): emit a SINGLE synthetic flight from the first to
+        //    the last IATA. Train stations like GPM/GST/GPE are not in
+        //    airports.json, so we cannot pass them through buildRots
+        //    without producing "Code IATA inconnu" errors. The legacy
+        //    single-flight collapse keeps these chains usable while
+        //    still recording the right destination at end-of-day.
+        const isPureCommercial = segments.slice(1).every((s) => !s.mep);
 
-        // Determine arrival date: if arrival HH:MM < departure HH:MM,
-        // the flight crossed midnight (rare but possible for late
-        // returns, e.g. ORY*GPM*RNS finishing at 00:05).
-        let arrDate = { year, month, day: dayStr };
-        if (cmpHHMM(arrProg, dptProg) < 0) {
-            arrDate = addOneDay(year, month, dayStr);
+        if (isPureCommercial && segments.length >= 3) {
+            const N = segments.length - 1;       // number of legs
+            const dptMin = hhmmToMin(dptProg);
+            let arrMin = hhmmToMin(arrProg);
+            if (arrMin <= dptMin) arrMin += 24 * 60; // crosses midnight
+            const totalMin = arrMin - dptMin;
+
+            for (let k = 0; k < N; k++) {
+                const lsAbs = Math.round(dptMin + (k * totalMin) / N);
+                const leAbs = Math.round(dptMin + ((k + 1) * totalMin) / N);
+                const lsDayOff = Math.floor(lsAbs / (24 * 60));
+                const leDayOff = Math.floor(leAbs / (24 * 60));
+                const lsHHMM = minToHHMM(lsAbs % (24 * 60));
+                const leHHMM = minToHHMM(leAbs % (24 * 60));
+
+                let lsDate = { year, month, day: dayStr };
+                for (let i = 0; i < lsDayOff; i++) {
+                    lsDate = addOneDay(lsDate.year, lsDate.month, lsDate.day);
+                }
+                let leDate = { year, month, day: dayStr };
+                for (let i = 0; i < leDayOff; i++) {
+                    leDate = addOneDay(leDate.year, leDate.month, leDate.day);
+                }
+
+                flights.push({
+                    stop: "",
+                    dep: segments[k].iata,
+                    arr: segments[k + 1].iata,
+                    start: toIsoUTC(lsDate.year, lsDate.month, lsDate.day, lsHHMM),
+                    end: toIsoUTC(leDate.year, leDate.month, leDate.day, leHHMM)
+                });
+            }
+        } else {
+            // Single-flight collapse for MEP-heavy or 2-segment chains.
+            const dep = segments[0].iata;
+            const arr = segments[segments.length - 1].iata;
+            let arrDate = { year, month, day: dayStr };
+            if (cmpHHMM(arrProg, dptProg) < 0) {
+                arrDate = addOneDay(year, month, dayStr);
+            }
+            flights.push({
+                stop: "",
+                dep,
+                start: toIsoUTC(year, month, dayStr, dptProg),
+                arr,
+                end: toIsoUTC(arrDate.year, arrDate.month, arrDate.day, arrProg)
+            });
         }
-
-        flights.push({
-            stop: "",
-            dep,
-            start: toIsoUTC(year, month, dayStr, dptProg),
-            arr,
-            end: toIsoUTC(arrDate.year, arrDate.month, arrDate.day, arrProg)
-        });
     }
 
     // Sort by start, then by end. Should be already in order, but
@@ -321,8 +399,27 @@ export const transaviaPVParser = (text, fileName, fileOrder, taxYear, taxData, b
         tzConverter: effectiveTzConverter,
         iataMap: iata2country
     });
-    rots = adjustNightsForShortHaul(rots);
     rots = addIndemnities(taxYear, rots, taxData, effectiveTzConverter, fileName);
+
+    // Override the buildRots summary for complete rotations with the
+    // rich per-day chain. Default rotSummary returns only
+    // "[dep, ...nights distinct, arr]" which collapses daytime
+    // touchdowns at base or other airports that the pilot does not
+    // overnight at — e.g. an 11→14 rotation that hops back to ORY in
+    // the middle of days 12 and 13 to ferry passengers reads as
+    // "ORY-BIQ-PGF-PMO-ORY" instead of the actual
+    // "ORY-BIQ-ORY-PGF-ORY-PMO-ORY". The night count and the formula
+    // still communicate the découcher structure ("4 ON" / "3.5 x FR"
+    // for that rotation).
+    //
+    // Incomplete '<' / '>' rotations are left untouched — mergeRots
+    // recomputes their summary at cross-file merge time.
+    for (const rot of rots) {
+        if (rot.isComplete !== '<>') continue;
+        const rich = buildRichSummary(rot, dailyAffectation, effectiveBase);
+        if (rich) rot.summary = rich;
+    }
+
     result.rots = rots;
     return result;
 };

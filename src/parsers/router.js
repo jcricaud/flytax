@@ -19,8 +19,8 @@ export const router = (text, fileName, fileOrder, taxYear, taxData, base, tzConv
         } catch (err) {
             results.push({"type": "error", "msg":`${err.message}`, fileName, fileOrder, "content": err});
         }
-    }else if(text.indexOf("Licensed to Transavia France") !== -1
-             && text.indexOf("RELEVE D'ACTIVITE REMUNEREE") !== -1){
+    }else if(/Licensed[\s_]+to[\s_]+Transavia[\s_]+France/.test(text)
+             && /RELEVE[\s_]+D'ACTIVITE[\s_]+REMUNEREE/.test(text)){
         try {
             results.push(transaviaPVParser(text, fileName, fileOrder, taxYear, taxData, base, tzConverter));
         } catch (err) {
