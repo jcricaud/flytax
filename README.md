@@ -1,8 +1,17 @@
 # ![FLYTAX](https://github.com/flyingeek/flytax/blob/main/assets/flytax-icons/72px.png?raw=true)
 
-Une aide au calcul des impôts pour les PNT AF qui ne transfère aucune données sur Internet. L'app calcule notamment les frais réels à partir des EP4/EP5.
+Une aide au calcul des impôts pour les PNT Air France et Transavia France qui ne transfère aucune données sur Internet. L'app calcule notamment les frais réels à partir des EP4/EP5 (Air France) ou des Relevés mensuels d'activité (Transavia France).
 
 Rendez-vous sur [FLYTAX](https://flyingeek.github.io/flytax/) pour utiliser l'app. Mais continuez à lire si vous êtes un développeur ou si vous souhaitez accèder aux données brutes.
+
+## Compagnies supportées
+
+| Compagnie | Documents reconnus | Source |
+| --- | --- | --- |
+| Air France | EP4 / EP5 (carnet de vol mensuel), Attestation de décompte des nuitées, Bulletin de paie | MyHR |
+| Transavia France | Relevé d'activité rémunérée (PV) — un PDF par mois | MyPeopleDoc |
+
+Les PDF sont déposés dans l'interface (drag-and-drop) et restent **strictement** sur le poste : aucun fichier ni aucune donnée n'est transmis à un serveur. Le calcul SNPL (frais réels) repose sur les rotations reconstruites à partir de l'activité mensuelle, identiquement pour les deux compagnies.
 
 ## Installation [![Gitpod ready-to-code](https://img.shields.io/badge/Gitpod-ready--to--code-blue?logo=gitpod)](https://gitpod.io/#https://github.com/flyingeek/flytax)
 

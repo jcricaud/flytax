@@ -1,6 +1,7 @@
 import {payParser} from "./payParser";
 import {ep5Parser, ep5Parserf2, EP5MONTHS} from "./ep5Parser";
 import {nightsAFParser} from "./nightsAFParser";
+import {transaviaPVParser} from "./transaviaPVParser";
 
 // Based on PDF text content, performs task(s)
 // Return array of result
@@ -15,6 +16,13 @@ export const router = (text, fileName, fileOrder, taxYear, taxData, base, tzConv
                 }
             }
             results.push(result);
+        } catch (err) {
+            results.push({"type": "error", "msg":`${err.message}`, fileName, fileOrder, "content": err});
+        }
+    }else if(text.indexOf("Licensed to Transavia France") !== -1
+             && text.indexOf("RELEVE D'ACTIVITE REMUNEREE") !== -1){
+        try {
+            results.push(transaviaPVParser(text, fileName, fileOrder, taxYear, taxData, base, tzConverter));
         } catch (err) {
             results.push({"type": "error", "msg":`${err.message}`, fileName, fileOrder, "content": err});
         }
